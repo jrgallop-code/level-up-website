@@ -4,6 +4,8 @@ on:
   push:
     branches: ["main"]
   workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
 
 permissions:
   contents: read
@@ -24,6 +26,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Checkout public app catalogue
+        uses: actions/checkout@v4
+        with:
+          repository: jrgallop-code/forge-fitness
+          ref: ios/capacitor-app-store
+          path: catalogue-source
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate public catalogue
+        run: node tools/generate-programs.mjs catalogue-source
+      - name: Remove private build inputs from published site
+        run: rm -rf catalogue-source tools
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
