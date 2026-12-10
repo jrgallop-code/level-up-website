@@ -37,6 +37,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Test website ratings
+        run: node tools/test-program-ratings.mjs
       - name: Generate public catalogue
         run: node tools/generate-programs.mjs catalogue-source
       - name: Remove private build inputs from published site
