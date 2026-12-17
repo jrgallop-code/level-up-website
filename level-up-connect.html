@@ -25,14 +25,16 @@ function signIn(){
   try{
    status.textContent='Signing in…';
    const res=await fetch(api+'session/'+provider+'/existing',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),redirect:'error'});
-   if(!res.ok)throw Error();
+   if(!res.ok){
+    const messages={400:'Apple sign-in credential was incomplete (400).',401:'Apple identity or authorization code could not be verified (401).',404:'The Apple web identity was not found in the existing Level Up accounts (404).',503:'Apple web sign-in is not available on the Level Up API (503).'};
+    throw new Error(messages[res.status]||'Level Up sign-in failed (HTTP '+res.status+').');
+   }
    token=(await res.json()).token;
-   if(!token)throw Error();
+   if(!token)throw new Error('Level Up did not issue a session.');
+   status.textContent='Apple sign-in succeeded. Checking pilot permission…';
    await request('verify');
-   sessionStorage.setItem('lu-connect-once',token);
-   history.replaceState(null,'',location.pathname+'#'+encodeURIComponent(query));
-   location.reload();
-  }catch{token=null;status.textContent='Could not connect. Use the same sign-in method as your Level Up pilot account.'}
+   await review();
+  }catch(e){token=null;status.textContent=e instanceof TypeError?'Network or browser security check failed. Reopen the connection from ChatGPT and retry.':(e.message||'Sign-in failed.')}
   finally{busy=false}
  }
  function sdk(src){return new Promise((resolve,reject)=>{
@@ -67,11 +69,11 @@ function signIn(){
 }
 async function request(path){
  const res=await fetch('https://level-up-connect-staging.jrgallop.workers.dev/'+path,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({query}),redirect:'error'});
- if(!res.ok)throw Error();
+ if(!res.ok)throw new Error(path==='verify'?'Apple sign-in succeeded, but the connector rejected pilot verification (HTTP '+res.status+').':'Connector '+path+' failed (HTTP '+res.status+').');
  return res.json()
 }
 function failure(){main.replaceChildren();info.textContent='Sign in to Level Up in this browser and reopen the connection. Only the pilot account is enabled.'}
-function button(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{b.disabled=true;fn().catch(failure)};main.append(b)}
+function button(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{b.disabled=true;fn().catch(e=>{info.textContent=e.message||'Connection failed. Restart from ChatGPT.';b.disabled=false})};main.append(b)}
 async function review(){
  const drafts=query?null:await request('drafts');
  if(query)await request('verify');
