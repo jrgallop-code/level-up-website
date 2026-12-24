@@ -4,7 +4,8 @@ import {pathToFileURL} from 'node:url';
 const root=path.resolve(process.argv[2]||'catalogue-source');
 const load=async file=>import(pathToFileURL(path.join(root,'js/workouts',file)).href);
 globalThis.localStorage={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};
-globalThis.window={localStorage:globalThis.localStorage};
+// Run catalogue imports in Node: do not expose a fake browser window.
+// UI modules use typeof window to guard client-side initialization.
 const [{presetPlans},{celebrityWorkoutPlans},{bodybuilderWorkoutPlans},{celebrityExpansionPlans},{circuitTemplates},{programTier},{getPlanArtwork},{seriesForPlan},{exercises}]=await Promise.all(['workout-plans.js','celebrity-workout-plans.js','bodybuilder-workout-plans.js','celebrity-expansion-plans.js','circuit-templates.js','program-access.js','workout-art-manifest.js','workout-series-browser.js','exercise-library.js'].map(load));
 const names=new Map(exercises.map(x=>[x.id,x.name]));
 const raw=[...circuitTemplates,...presetPlans,...celebrityWorkoutPlans,...bodybuilderWorkoutPlans,...celebrityExpansionPlans].filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i);
