@@ -1,11 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {registerHooks} from 'node:module';
 const root=path.resolve(process.argv[2]||'catalogue-source');
 const load=async file=>import(pathToFileURL(path.join(root,'js/workouts',file)).href);
 globalThis.localStorage={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};
-// Run catalogue imports in Node: do not expose a fake browser window.
-// UI modules use typeof window to guard client-side initialization.
+// The series catalogue shares a module with the app's interactive hotel UI.
+// Skip only that UI dependency during the headless export; retain the real
+// series names, membership rules and workout data from the app source.
+const seriesModule=pathToFileURL(path.join(root,'js/workouts/workout-series-browser.js')).href;
+registerHooks({resolve(specifier,context,nextResolve){
+  if(context.parentURL===seriesModule && /^\.\/hotel-travel-series\.js(?:\?|$)/.test(specifier)){
+    return {url:'data:text/javascript,export%20function%20openHotelTravelCollection()%7Bthrow%20Error(%22Browser-only%20UI%22)%7D',shortCircuit:true};
+  }
+  return nextResolve(specifier,context);
+}});
 const [{presetPlans},{celebrityWorkoutPlans},{bodybuilderWorkoutPlans},{celebrityExpansionPlans},{circuitTemplates},{programTier},{getPlanArtwork},{seriesForPlan},{exercises}]=await Promise.all(['workout-plans.js','celebrity-workout-plans.js','bodybuilder-workout-plans.js','celebrity-expansion-plans.js','circuit-templates.js','program-access.js','workout-art-manifest.js','workout-series-browser.js','exercise-library.js'].map(load));
 const names=new Map(exercises.map(x=>[x.id,x.name]));
 const raw=[...circuitTemplates,...presetPlans,...celebrityWorkoutPlans,...bodybuilderWorkoutPlans,...celebrityExpansionPlans].filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i);
