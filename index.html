@@ -1,6 +1,19 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ELT15HL06L"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-ELT15HL06L', {allow_google_signals: false, allow_ad_personalization_signals: false});
+    document.addEventListener('click', function(event) {
+      var link = event.target.closest && event.target.closest('a[href]');
+      if (link && /^https:\/\/apps\.apple\.com\//i.test(link.href)) {
+        gtag('event', 'app_store_click', {link_domain: 'apps.apple.com', page_path: location.pathname});
+      }
+    }, true);
+  </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
