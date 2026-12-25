@@ -42,7 +42,7 @@ jobs:
       - name: Generate public catalogue
         run: node tools/generate-programs.mjs catalogue-source
       - name: Remove private build inputs from published site
-        run: rm -rf catalogue-source tools
+        run: rm -rf catalogue-source && rm -f tools/*.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
