@@ -1,15 +1,16 @@
-import { ACTIVITY_LEVELS, MACRO_PRESETS, calculateTdee, calculateMacroTargets, poundsToKg, feetAndInchesToCm } from "./level-up-nutrition-engine.js";
+import { ACTIVITY_LEVELS, GOAL_PRESETS, MACRO_PRESETS, calculateTdee, calculateGoalCalories, calculateMacroTargets, poundsToKg, feetAndInchesToCm } from "./level-up-nutrition-engine.js";
 const form=document.querySelector("[data-tool=nutrition]");
 const q=s=>document.querySelector(s),field=n=>form.elements.namedItem(n),number=n=>Number(field(n).value),fmt=n=>Number(n).toLocaleString(),set=(s,v)=>q(s).textContent=v;
 const preset=q("#preset"),macroStage=q("[data-macro-stage]"),energyResults=q("[data-energy-results]"),track=q("[data-balance-track]"),profileMessage=q("[data-profile-message]");
+const goalSelect=q("#goal"),goalStage=q("[data-goal-stage]"),goalResults=q("[data-goal-results]");
 const initialMessage=profileMessage.textContent, keys=["carbs","fat","protein"];
-let profile=null, estimate=null, macros=null, activePercent=null, savedPreference="balanced";
+let profile=null, estimate=null, goalTarget=null, macros=null, activePercent=null, savedPreference="balanced";
 try{const saved=sessionStorage.getItem("levelup_web_macro_preset");if(Object.hasOwn(MACRO_PRESETS,saved))savedPreference=saved;}catch{}
 function fill(select,items,describe=false){for(const [value,item] of Object.entries(items)){const option=document.createElement("option");option.value=value;option.textContent=item.label+(describe?" — "+item.description:"");select.appendChild(option);}}
-fill(field("activity"),ACTIVITY_LEVELS,true);fill(preset,MACRO_PRESETS);const customOption=document.createElement("option");customOption.value="custom";customOption.textContent="Custom";preset.appendChild(customOption);preset.value=savedPreference;
+fill(field("activity"),ACTIVITY_LEVELS,true);fill(goalSelect,GOAL_PRESETS);goalSelect.value="maintain";fill(preset,MACRO_PRESETS);const customOption=document.createElement("option");customOption.value="custom";customOption.textContent="Custom";preset.appendChild(customOption);preset.value=savedPreference;
 function profileStatus(message=initialMessage,error=false){profileMessage.textContent=message;profileMessage.classList.toggle("is-error",error);}
 function description(){set("[data-activity-description]",ACTIVITY_LEVELS[field("activity").value]?.description||"");}
-function clearProfile(){profile=null;estimate=null;macros=null;activePercent=null;macroStage.hidden=true;energyResults.hidden=true;profileStatus();set("[data-macro-status]","");}
+function clearProfile(){profile=null;estimate=null;goalTarget=null;macros=null;activePercent=null;goalStage.hidden=true;goalResults.hidden=true;macroStage.hidden=true;energyResults.hidden=true;set("[data-goal-status]","");profileStatus();set("[data-macro-status]","");}
 function units(){const imperial=field("unit").value==="imperial";for(const [selector,visible] of [["[data-metric]",!imperial],["[data-imperial]",imperial]]){const group=q(selector);group.hidden=!visible;group.querySelectorAll("input").forEach(input=>input.disabled=!visible);}clearProfile();}
 field("unit").addEventListener("change",units);
 form.addEventListener("input",()=>{description();clearProfile();});
@@ -26,15 +27,62 @@ function renderMacros(m){
   const carb=activePercent.carbs,end=activePercent.carbs+activePercent.fat,first=q('[data-handle="carbs"]'),second=q('[data-handle="fat"]');
   first.style.left=carb+"%";second.style.left=end+"%";
   first.setAttribute("aria-valuenow",carb);first.setAttribute("aria-valuemax",Math.max(5,end-5));second.setAttribute("aria-valuemin",Math.min(95,carb+5));second.setAttribute("aria-valuenow",end);
-  set("[data-preset-description]",preset.value==="custom"?"Adjust the distribution at the same estimated maintenance energy.":MACRO_PRESETS[preset.value]?.description||"");
+  set("[data-preset-description]",preset.value==="custom"?"Adjust the distribution at the same selected calorie goal.":MACRO_PRESETS[preset.value]?.description||"");
   set("[data-macro-status]","");
 }
 function applyPreset(value){
-  if(!profile||!estimate||!Object.hasOwn(MACRO_PRESETS,value))return false;
-  const m=calculateMacroTargets({calories:estimate.tdee,weightKg:profile.weightKg,macroPreset:value});
+  if(!profile||!estimate||!goalTarget||!Object.hasOwn(MACRO_PRESETS,value))return false;
+  const m=calculateMacroTargets({calories:goalTarget.calories,weightKg:profile.weightKg,macroPreset:value});
   if(!m||m.calories<estimate.bmr){set("[data-macro-status]","This macro allocation is unavailable for the current estimate.");return false;}
   preset.value=value;renderMacros(m);return true;
 }
+
+function eligibleGoal(id){
+  if(!profile||!estimate||!Object.hasOwn(GOAL_PRESETS,id))return null;
+  const result=calculateGoalCalories(estimate.tdee,id);
+  if(!result||!Number.isFinite(result.calories)||result.calories<estimate.bmr)return null;
+  const preset=GOAL_PRESETS[id];
+  // Public calculator safeguards; do not change the app's calculation for eligible scenarios.
+  // Lower-intake scenarios are disabled when the general estimate cannot safely support them.
+  if(preset.dailyCalorieAdjustment<0){
+    const bmi=profile.weightKg/(profile.heightCm/100)**2;
+    if(profile.age>=65||bmi<25||result.calories<1500||result.calories<estimate.tdee*0.8||estimate.tdee-result.calories>500)return null;
+  }
+  return result;
+}
+function updateGoalAvailability(){
+  for(const option of goalSelect.children)option.disabled=!eligibleGoal(option.value);
+  if(!eligibleGoal(goalSelect.value))goalSelect.value="maintain";
+}
+function applyGoal(id){
+  const previousCustom=preset.value==="custom"&&activePercent?{...activePercent}:null;
+  goalTarget=eligibleGoal(id);
+  goalResults.hidden=!goalTarget;macroStage.hidden=true;macros=null;activePercent=null;set("[data-macro-status]","");
+  const message=q("[data-goal-status]");
+  if(!goalTarget){
+    message.classList.toggle("is-error",true);
+    set("[data-goal-description]","");
+    message.textContent="This calorie scenario is unavailable for the current profile. Choose another goal or discuss individualized nutrition needs with a qualified healthcare professional.";
+    return false;
+  }
+  message.classList.toggle("is-error",false);
+  message.textContent=Array.from(goalSelect.children).some(o=>o.disabled&&GOAL_PRESETS[o.value]?.dailyCalorieAdjustment<0)?"Some lower-intake scenarios are unavailable for this profile.":"";
+  const adjustment=goalTarget.dailyCalorieAdjustment;
+  set("[data-goal-description]",adjustment===0?"Uses your estimated maintenance expenditure.":adjustment>0?"Adds the app's selected surplus to estimated maintenance.":"Calculates a lower-intake scenario using the app's selected adjustment; individual needs can differ.");
+  set("[data-goal-maintenance]",fmt(estimate.tdee));
+  set("[data-goal-adjustment]",(adjustment>0?"+":"")+fmt(adjustment));
+  set("[data-goal-calories]",fmt(goalTarget.calories));
+  const selected=Object.hasOwn(MACRO_PRESETS,preset.value)?preset.value:savedPreference;
+  macroStage.hidden=false;
+  if(previousCustom){const calories=goalTarget.calories;preset.value="custom";renderMacros({calories,carbs:Math.round(calories*previousCustom.carbs/400),fat:Math.round(calories*previousCustom.fat/900),protein:Math.round(calories*previousCustom.protein/400)});q("[data-continue-macros]").hidden=false;}
+  else if(!applyPreset(selected)&&!applyPreset("balanced")){
+    macroStage.hidden=true;q("[data-continue-macros]").hidden=true;
+    message.textContent="Your calorie estimate is available, but automatic macro allocation is unavailable for this profile.";
+  }else q("[data-continue-macros]").hidden=false;
+  return true;
+}
+goalSelect.addEventListener("change",()=>applyGoal(goalSelect.value));
+
 function adjustBoundary(kind,boundary){
   if(!macros||!activePercent)return;
   const carbEnd=activePercent.carbs,fatEnd=activePercent.carbs+activePercent.fat;
@@ -51,9 +99,10 @@ for(const handle of track.querySelectorAll("[data-handle]")){
   handle.addEventListener("pointermove",event=>{if(handle.hasPointerCapture?.(event.pointerId))update(event);});
   handle.addEventListener("keydown",event=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key))return;event.preventDefault();const delta=["ArrowRight","ArrowUp"].includes(event.key)?1:-1;adjustBoundary(handle.dataset.handle,Number(handle.getAttribute("aria-valuenow"))+delta*(event.shiftKey?5:1));});
 }
-preset.addEventListener("change",()=>{if(preset.value==="custom"){set("[data-preset-description]","Adjust the colored balance handles to redistribute the same estimated maintenance energy.");set("[data-macro-status]","");return;}const value=preset.value;if(!applyPreset(value)&&macros){preset.value="custom";set("[data-preset-description]","Adjust the colored balance handles to redistribute the same estimated maintenance energy.");}});
+preset.addEventListener("change",()=>{if(preset.value==="custom"){set("[data-preset-description]","Adjust the colored balance handles to redistribute the same selected calorie goal.");set("[data-macro-status]","");return;}const value=preset.value;if(!applyPreset(value)&&macros){preset.value="custom";set("[data-preset-description]","Adjust the colored balance handles to redistribute the same selected calorie goal.");}});
 q("[data-save-macros]").addEventListener("click",()=>{if(!macros)return;if(preset.value==="custom"){set("[data-macro-status]","Custom balance applied for this calculation.");return;}try{sessionStorage.setItem("levelup_web_macro_preset",preset.value);savedPreference=preset.value;set("[data-macro-status]","Macro preference saved for this browser session.");}catch{set("[data-macro-status]","Macro preference applied to this calculation.");}});
-q("[data-continue]").addEventListener("click",()=>{if(macroStage.hidden)return;q("#macro-heading").focus({preventScroll:true});macroStage.scrollIntoView({behavior:"smooth",block:"start"});});
+q("[data-continue]").addEventListener("click",()=>{if(goalStage.hidden)return;q("#goal-heading").focus({preventScroll:true});goalStage.scrollIntoView({behavior:"smooth",block:"start"});});
+q("[data-continue-macros]").addEventListener("click",()=>{if(macroStage.hidden)return;q("#macro-heading").focus({preventScroll:true});macroStage.scrollIntoView({behavior:"smooth",block:"start"});});
 form.addEventListener("submit",event=>{
  event.preventDefault();if(!form.reportValidity())return;clearProfile();
  const imperial=field("unit").value==="imperial",weightKg=imperial?poundsToKg(number("weightLb")):number("weightKg"),heightCm=imperial?feetAndInchesToCm(number("feet"),number("inches")):number("heightCm"),age=number("age");
@@ -61,10 +110,7 @@ form.addEventListener("submit",event=>{
  if(!Number.isFinite(bmi)||bmi<18.5||weightKg<40||weightKg>250||heightCm<140||heightCm>220||age<18||age>100||!ACTIVITY_LEVELS[candidate.activity]){profileStatus("This profile is outside the supported range of this general adult estimator. A qualified healthcare professional can help assess individual needs.",true);return;}
  const result=calculateTdee(candidate);
  if(result.bmr<=0||result.tdee<result.bmr){profileStatus("An energy estimate could not be provided for these inputs.",true);return;}
- profile=candidate;estimate=result;set("[data-bmr]",fmt(result.bmr));set("[data-tdee]",fmt(result.tdee));energyResults.hidden=false;profileStatus("TDEE calculated. Your macro estimate uses this value.");
- const selected=Object.hasOwn(MACRO_PRESETS,preset.value)?preset.value:savedPreference;
- macroStage.hidden=false;
- if(!applyPreset(selected)&&!applyPreset("balanced")){macroStage.hidden=true;q("[data-continue]").hidden=true;profileStatus("Your TDEE was calculated, but an automatic macro allocation is unavailable for this profile.",true);}
- else q("[data-continue]").hidden=false;
+ profile=candidate;estimate=result;set("[data-bmr]",fmt(result.bmr));set("[data-tdee]",fmt(result.tdee));energyResults.hidden=false;profileStatus("TDEE calculated. Choose a calorie goal to update your macro estimate.");
+ goalStage.hidden=false;updateGoalAvailability();applyGoal(goalSelect.value);q("[data-continue]").hidden=false;
 });
 units();description();
