@@ -90,7 +90,7 @@ function applyGoal(id){
     set("[data-goal-description]","");
     set("[data-goal-weekly-change]","Not estimated");
     q("[data-continue-macros]").hidden=true;
-    message.textContent=eligibility.needsGoal?eligibility.reason:eligibility.reason+" You can select another goal or discuss individualized nutrition needs with a qualified healthcare professional.";
+    message.textContent=eligibility.reason;
     return false;
   }
   message.classList.toggle("is-error",false);

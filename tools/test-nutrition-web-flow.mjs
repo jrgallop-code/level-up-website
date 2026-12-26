@@ -21,6 +21,7 @@ test("profile, goal and macro stages share one energy estimate",async()=>{
   assert.ok(html.indexOf('data-energy-results')<html.indexOf('data-goal-stage'));
   assert.ok(html.indexOf('data-goal-stage')<html.indexOf('data-macro-stage'));
   assert.match(html,/data-goal-weekly-change/);
+  assert.match(html,/id="goal-guidance"[^>]*>For general guidance only, not medical advice\./);
   const nodes=new Map(),q=s=>{if(!nodes.has(s))nodes.set(s,new Node());return nodes.get(s);};
   const fields={age:new Node(),sex:new Node(),unit:new Node(),weightLb:new Node(),feet:new Node(),inches:new Node(),weightKg:new Node(),heightCm:new Node(),activity:new Node()};
   Object.assign(fields.age,{value:"35"});Object.assign(fields.sex,{value:"male"});Object.assign(fields.unit,{value:"imperial"});Object.assign(fields.feet,{value:"5"});Object.assign(fields.inches,{value:"11"});Object.assign(fields.weightLb,{value:"176"});Object.assign(fields.activity,{value:"moderate"});
