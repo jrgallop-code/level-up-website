@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>When Should You Cut, Maintain or Gain? | Level Up</title>
-<meta name="description" content="Cut, maintain or bulk? Learn how to choose a nutrition phase based on your training goals, recovery and health. Includes a free TDEE calculator.">
+<title>Should I Bulk, Cut or Maintain? Free Phase Quiz | Level Up</title>
+<meta name="description" content="Should you bulk, cut or maintain? Take the free Level Up phase quiz, compare training and nutrition goals, and explore the TDEE calculator.">
 <link rel="canonical" href="https://leveluphypertrophy.com/blog/cut-maintain-or-gain/"><link rel="icon" type="image/png" sizes="256x256" href="/favicon.png">
 <meta property="og:title" content="When should you cut, maintain or gain?">
 <meta property="og:description" content="Understand the three nutrition phases and how energy balance relates to your training goals.">
 <meta property="og:url" content="https://leveluphypertrophy.com/blog/cut-maintain-or-gain/"><meta property="og:type" content="article">
 <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/blog/guide.css?v=elevate-white-1"><link rel="stylesheet" href="/public-theme.css?v=elevate-white-2">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Cut, maintain or gain: choosing your nutrition phase","author":{"@type":"Organization","name":"Level Up","url":"https://leveluphypertrophy.com/"},"publisher":{"@id":"https://leveluphypertrophy.com/#organization","@type":"Organization","name":"Level Up","logo":{"@type":"ImageObject","url":"https://leveluphypertrophy.com/favicon.png"}},"datePublished":"2026-12-26","mainEntityOfPage":"https://leveluphypertrophy.com/blog/cut-maintain-or-gain/","description":"Compare cutting, maintenance and gaining phases, understand the role of energy balance, and use estimated TDEE as a starting point."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Should I bulk, cut or maintain? Free nutrition phase quiz","author":{"@type":"Organization","name":"Level Up","url":"https://leveluphypertrophy.com/"},"publisher":{"@id":"https://leveluphypertrophy.com/#organization","@type":"Organization","name":"Level Up","logo":{"@type":"ImageObject","url":"https://leveluphypertrophy.com/favicon.png"}},"datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://leveluphypertrophy.com/blog/cut-maintain-or-gain/","description":"Compare cutting, maintenance and gaining phases, understand the role of energy balance, and use estimated TDEE as a starting point."}</script>
 <style>
 .phase-guide{max-width:900px;margin:0 auto;padding:36px 20px 70px;line-height:1.7;font-size:1.06rem;color:#252a32}
 .phase-guide h1{font-size:clamp(2.2rem,6vw,4.1rem);line-height:1.08;letter-spacing:-.045em;margin:16px 0}
@@ -29,6 +29,33 @@
 .phase-checklist{padding-left:1.4rem}.phase-checklist li{margin:.5rem 0}
 .phase-guide .sources{font-size:.9rem;overflow-wrap:anywhere}.phase-guide .sources li{margin:.4rem 0}
 @media(max-width:680px){.phase-phase-grid{grid-template-columns:1fr}.phase-figure{padding:16px}.phase-guide{padding:26px 18px 54px}}
+
+.phase-quick-links{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0}
+.phase-quick-links .phase-secondary{padding:9px 17px;border:1px solid #cbd6e6;border-radius:9px;min-height:48px;display:inline-flex;align-items:center;color:#1769d2;font-weight:700;text-decoration:none!important;background:#fff}
+.phase-quiz{margin:30px 0;padding:24px;border:1px solid #dae3f0;border-radius:18px;background:linear-gradient(160deg,#f1f6ff,#fff 55%);scroll-margin-top:88px}
+.phase-quiz h2{margin:0 0 8px}.phase-quiz p{margin:0 0 14px}
+.phase-quiz fieldset{border:0;padding:0;margin:20px 0;min-width:0}.phase-quiz legend{font-weight:750;margin:0 0 8px;color:#16202e;font-size:1.02rem}
+.phase-options{display:grid;gap:8px}.phase-option{display:flex;align-items:center;gap:11px;border:1px solid #dce2ec;border-radius:11px;background:white;padding:12px 14px;cursor:pointer;color:#222b39;line-height:1.4;min-height:48px}
+.phase-option input{accent-color:#1769d2;width:19px;height:19px;flex:none;margin:0}.phase-option:has(input:checked){border-color:#1769d2;background:#edf5ff;box-shadow:0 0 0 1px #1769d2}
+.phase-option:focus-within{outline:2px solid #1769d2;outline-offset:2px}
+.quiz-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.quiz-actions button{font:inherit;cursor:pointer;border:0}
+.quiz-reset{background:transparent;color:#1769d2;font-weight:650;padding:8px 12px}
+.phase-result{margin-top:18px;border:1px solid #bed2ee;border-radius:12px;background:#fff;padding:18px;scroll-margin-top:100px}.phase-result[hidden]{display:none}.phase-result h3{font-size:1.35rem;margin:0 0 7px}
+.phase-privacy{font-size:.82rem;color:#636c7b;margin-top:12px!important}
+.phase-toc{display:flex;gap:10px 19px;flex-wrap:wrap;font-size:.9rem;border-top:1px solid #dce2ec;padding:13px 0;border-bottom:1px solid #dce2ec;margin:22px 0}
+.phase-toc a{color:#1769d2}.phase-guide section[id],.phase-guide h2[id]{scroll-margin-top:100px}
+.phase-recipes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.phase-scenario{padding:16px;border:1px solid #dce2ec;border-radius:12px;background:#fff}.phase-scenario p{margin:0;font-size:.96rem}
+.phase-decision{margin:24px 0;padding:22px;background:#f6f8fc;border-radius:16px;border:1px solid #e1e5ec}.phase-decision h2{margin:0 0 14px}
+.phase-flow-root{background:#1769d2;color:white;border-radius:10px;padding:12px 16px;font-weight:700;text-align:center}
+.phase-flow-arrow{text-align:center;color:#1769d2;font-size:1.5rem;line-height:1.4}
+.phase-flow-branches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.phase-flow-branches>div{background:#fff;padding:15px;border:1px solid #dce2ec;border-radius:10px;line-height:1.5}
+.phase-flow-branches strong{display:block;color:#1769d2;margin-bottom:5px;font-size:1.1rem}
+.phase-flow-branches p{margin:0;font-size:.9rem}
+.phase-myths details{border-bottom:1px solid #e1e5ec;padding:12px 0}.phase-myths summary{font-weight:750;cursor:pointer;color:#192331}.phase-myths p{margin:10px 0}
+.phase-guide .phase-research{border:1px solid #dce2ec;border-radius:12px;padding:16px;margin:18px 0;background:#f7f9fc}.phase-guide .phase-research h3{margin:0 0 8px}
+@media(max-width:680px){.phase-quiz,.phase-decision{padding:16px}.phase-recipes,.phase-flow-branches{grid-template-columns:1fr}.phase-toc{gap:8px 14px}.phase-quick-links a{width:100%}.phase-result{padding:14px}}
+
 </style></head><body class="guide-page"><a class="skip-link" href="#content">Skip to guide</a><header class="topbar"><div class="container topbar-inner">
   <a class="wordmark" href="/" aria-label="Level Up home"><img src="/assets/level-up-site-logo.svg?v=elevate-109" alt="" width="44" height="44"><strong>Level Up</strong></a>
   <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
@@ -36,9 +63,20 @@
 </div></header>
 <main id="content" class="phase-guide"><article>
 <span class="eyebrow">NUTRITION GUIDE · LEVEL UP</span>
-<h1>When should you cut, maintain or gain?</h1>
+<h1>Should I bulk, cut or maintain?</h1>
 <p class="deck">Cutting, maintaining and gaining are different nutrition phases—not requirements for getting stronger. The right choice depends on your health, training goals, recovery and current circumstances.</p>
-<p><a class="phase-cta" href="/tools/tdee-calculator/">Open the free TDEE &amp; macro calculator</a></p>
+<div class="phase-quick-links"><a class="phase-cta" href="#phase-quiz">Take the free phase quiz</a><a class="phase-secondary" href="/tools/tdee-calculator/">TDEE &amp; macro calculator</a></div>
+<nav class="phase-toc" aria-label="Guide contents"><a href="#phase-quiz">Phase quiz</a><a href="#phase-maintain">Maintenance</a><a href="#phase-gain">Gaining</a><a href="#phase-cut">Cutting</a><a href="#real-situations">Common situations</a><a href="#myths">FAQ</a><a href="#phase-tdee">TDEE</a></nav><section class="phase-quiz" id="phase-quiz" aria-labelledby="quiz-title">
+<h2 id="quiz-title">Find your next training phase</h2><p>Answer four quick questions to explore a sensible starting point. This tool does not prescribe weight loss, calorie targets or medical treatment.</p>
+<form id="phase-selector" autocomplete="off">
+<fieldset><legend>1. Is general adult fitness guidance appropriate for you?</legend><div class="phase-options"><label class="phase-option"><input type="radio" name="context" value="adult" required><span>Yes — I'm an adult without individual medical nutrition needs.</span></label><label class="phase-option"><input type="radio" name="context" value="support" required><span>No or unsure — I may need individual guidance.</span></label></div></fieldset>
+<fieldset><legend>2. How established is your resistance training?</legend><div class="phase-options"><label class="phase-option"><input type="radio" name="training" value="new" required><span>New to training, returning after a break or inconsistent</span></label><label class="phase-option"><input type="radio" name="training" value="consistent" required><span>A consistent, progressive resistance-training routine</span></label><label class="phase-option"><input type="radio" name="training" value="none" required><span>Not currently doing resistance training</span></label></div></fieldset>
+<fieldset><legend>3. How are fueling and recovery going?</legend><div class="phase-options"><label class="phase-option"><input type="radio" name="recovery" value="steady" required><span>Generally enough food, energy and recovery for my routine</span></label><label class="phase-option"><input type="radio" name="recovery" value="concern" required><span>Frequently fatigued, under-fueled, struggling with food or uncertain</span></label></div></fieldset>
+<fieldset><legend>4. What matters most to you right now?</legend><div class="phase-options"><label class="phase-option"><input type="radio" name="goal" value="strength" required><span>Build muscle and improve strength</span></label><label class="phase-option"><input type="radio" name="goal" value="steady" required><span>Improve fitness without pursuing weight change</span></label><label class="phase-option"><input type="radio" name="goal" value="health" required><span>Discuss a body-fat or weight-management concern</span></label><label class="phase-option"><input type="radio" name="goal" value="unsure" required><span>Not sure; I want a sustainable plan</span></label></div></fieldset>
+<div class="quiz-actions"><button type="submit" class="phase-cta">See my starting point</button><button type="reset" class="quiz-reset">Reset answers</button></div>
+<p class="phase-privacy">Answers stay in this page and aren't saved or transmitted by this quiz.</p>
+<div id="phase-result" class="phase-result" role="status" aria-live="polite" tabindex="-1" hidden><h3 id="phase-result-title"></h3><p id="phase-result-detail"></p><a id="phase-result-link" class="phase-cta" href="#phase-maintain"></a></div>
+</form><noscript><p>JavaScript is disabled. Read the decision guide and scenarios below.</p></noscript></section>
 <figure class="phase-figure" aria-labelledby="energy-balance-title">
 <h2 id="energy-balance-title">The three phases at a glance</h2><p>How food energy relates to energy use over time.</p>
 <div class="phase-phase-grid">
@@ -46,24 +84,42 @@
 <div class="phase-card"><h3>Maintain · Stability</h3><div class="phase-bars" aria-hidden="true"><span>Energy intake</span><div class="phase-bar" style="width:90%"></div><span>Energy use</span><div class="phase-bar use" style="width:90%"></div></div><p>Intake and expenditure are broadly in balance. Weight may remain relatively stable.</p></div>
 <div class="phase-card"><h3>Gain · Muscle building</h3><div class="phase-bars" aria-hidden="true"><span>Energy intake</span><div class="phase-bar" style="width:90%"></div><span>Energy use</span><div class="phase-bar use" style="width:65%"></div></div><p>Intake is higher than expenditure on average. Weight may increase over time.</p></div></div>
 <figcaption>Conceptual illustration only. Bar lengths do not represent calorie targets, recommended deficits or surpluses, or predicted rates of change.</figcaption></figure>
-<h2>When might maintenance make sense?</h2>
+<h2 id="phase-maintain">When might maintenance make sense?</h2>
 <p>Maintenance is a useful phase when you want to focus on training technique, build a sustainable routine, improve strength or understand your normal energy needs. It is also a reasonable starting point if you are unsure which goal to choose, or if your workout schedule, sleep or daily routine is changing.</p>
 <p>You do not need to intentionally change your weight to make fitness progress. Regular resistance training, adequate nourishment, rest and consistent habits can support strength and other health improvements.</p>
-<h2>When might a gaining phase make sense?</h2>
+<h2 id="phase-gain">When might a gaining phase make sense?</h2>
 <p>A gaining phase (often called a bulk or lean bulk) is commonly used when muscle development is a priority and a person has an established resistance-training routine, enough recovery time and no reason to avoid weight gain. Food supports training and recovery, but adding energy alone does not guarantee that weight gained is muscle.</p>
 <p>Focus on regular balanced meals, a progressive training plan, and recovery rather than chasing an arbitrary number on the scale. A registered dietitian can help personalize a muscle-building plan. If you have lost weight unexpectedly or are concerned about being underweight, seek healthcare advice before using a calculator.</p>
-<h2>When might a cutting phase make sense?</h2>
+<h2 id="phase-cut">When might a cutting phase make sense?</h2>
 <p>A cut is a term used in fitness for a period intended to reduce body fat. Intentional weight loss is not necessary for everyone, and a person's appearance, a single measurement, or a body-fat estimate cannot establish a need for it.</p>
 <p>When a qualified healthcare professional identifies a health-related reason for weight management, they can help determine an appropriate approach. Maintaining strength training and meeting nutritional needs is important. Avoid aggressive restriction or using exercise to compensate for food; sustained under-fueling can harm recovery, performance and health.</p>
 <p>Do not start a cut if you are underweight, experiencing unexplained weight loss, struggling with disordered eating, or not meeting your energy needs. Persistent fatigue, declining performance, dizziness or menstrual changes are reasons to get professional support rather than intensify a diet.</p>
-<h2>How to choose a phase</h2>
+<figure class="phase-decision" aria-labelledby="decision-title"><h2 id="decision-title">A practical decision path</h2>
+<div class="phase-flow-root">Start with health, recovery and a sustainable training routine</div><div class="phase-flow-arrow" aria-hidden="true">↓</div><div class="phase-flow-branches">
+<div><strong>Uncertain or returning?</strong><p>Prioritize consistent training, sufficient food and recovery. Maintenance can be a useful place to begin.</p></div>
+<div><strong>Muscle development?</strong><p>If already training consistently and recovering well, explore whether a gaining phase fits your goals.</p></div>
+<div><strong>Health or weight concern?</strong><p>Discuss individualized goals with a healthcare professional, rather than deciding from a body-fat estimate or calculator alone.</p></div>
+</div><figcaption class="phase-privacy">When safety or recovery is uncertain, seek individual guidance before pursuing a weight-change phase.</figcaption></figure><h2>How to choose a phase</h2>
 <ul class="phase-checklist">
 <li><strong>Start with your goal:</strong> Are you trying to build strength, improve performance, establish stable habits, or address a health concern?</li>
 <li><strong>Check recovery:</strong> Is your training supported by sufficient food, sleep and rest? If not, address these needs first.</li>
 <li><strong>Consider your situation:</strong> If you are uncertain, or your goal involves significant weight change, consult a registered dietitian or qualified healthcare professional.</li>
 <li><strong>Assess the bigger picture:</strong> Track training performance, energy, wellbeing and longer-term patterns rather than reacting to a single weigh-in.</li></ul>
 <div class="phase-note"><strong>There is no mandatory bulk-and-cut cycle.</strong> You can stay in a maintenance phase and train toward strength, confidence, consistency or enjoyment without a weight-change goal.</div>
-<h2>How TDEE helps you understand your energy needs</h2>
+<h2 id="real-situations">Which approach fits your situation?</h2><div class="phase-recipes">
+<div class="phase-scenario"><h3>You're new to the gym</h3><p>Start by learning exercises, recording workouts and building a repeatable routine. A stable nutrition routine can support progress without an intentional weight-change target.</p></div>
+<div class="phase-scenario"><h3>You're a consistent lifter</h3><p>When muscle development is the main priority, consider whether a gaining phase is aligned with your goals. Assess progress with training performance and recovery, not scale changes alone.</p></div>
+<div class="phase-scenario"><h3>You just finished a diet</h3><p>Give yourself space to re-establish regular, sufficient eating and recovery. If there are concerns about restriction, fatigue or food anxiety, consult a qualified professional.</p></div>
+<div class="phase-scenario"><h3>You have a weight-related health concern</h3><p>Work with a healthcare professional to identify the relevant health outcomes and whether intentional weight management is appropriate. A calculator cannot make that determination.</p></div>
+</div>
+<h2 id="myths">Common bulk-or-cut questions</h2>
+<div class="phase-myths">
+<details open><summary>Can I build muscle while maintaining my weight?</summary><p>Yes, it can be possible to gain muscle without a substantial change in body weight, especially when establishing or resuming a training routine. Changes vary by individual. That is one reason maintenance need not mean standing still.</p></details>
+<details><summary>Do I have to get lean before building muscle?</summary><p>No arbitrary body-fat percentage is a prerequisite for starting resistance training or improving strength. Fitness goals and health needs are individual, and body-fat estimates have limitations.</p></details>
+<details><summary>Will eating much more help me build muscle faster?</summary><p>Not necessarily. In a small eight-week <a href="https://pubmed.ncbi.nlm.nih.gov/37914977/">study of resistance-trained adults</a>, faster weight gain was associated more clearly with increases in skinfold thickness than gains in muscle thickness. The sample was small, so the findings should not be treated as an exact formula.</p></details>
+<details><summary>Will an energy deficit affect my strength and muscle?</summary><p>Research comparing resistance training with and without sustained energy deficiency found less lean-mass improvement on average during deficiency, while strength changes were not clearly different. <a href="https://pubmed.ncbi.nlm.nih.gov/34623696/">See Murphy and Koehler's meta-analysis</a>. This is one reason sufficient energy matters for muscle development.</p></details>
+<details><summary>How long should a phase last?</summary><p>There is no universal timeline. Check whether your goal still fits your health, training and routine. A professional can guide any intentional weight-change plan. Maintenance can be a long-term choice rather than a temporary phase.</p></details>
+</div><h2 id="phase-tdee">How TDEE helps you understand your energy needs</h2>
 <p>Total daily energy expenditure (TDEE) estimates the energy used by your body over an entire day, including resting needs, movement and exercise. When intake and expenditure are roughly balanced over time, body weight is often relatively stable. The estimate cannot tell you which phase is medically appropriate for you.</p>
 <p>Level Up's free <a href="/tools/tdee-calculator/">TDEE and macro calculator</a> uses a profile-based equation to estimate maintenance energy. It also explains calorie-goal scenarios and macro allocation. Calculated values are approximations, not personalized prescriptions. Read our <a href="/blog/tdee-vs-bmr/">TDEE vs BMR guide</a> for more about how these estimates work.</p>
 <p><a class="phase-cta" href="/tools/tdee-calculator/">Calculate your estimated TDEE</a></p>
@@ -71,8 +127,11 @@
 <p>Revisit your goal if your routine changes, your training stalls, recovery suffers, or the phase no longer supports your wellbeing. A change in weight alone is not enough to judge success. A qualified professional can help interpret persistent or unexpected changes.</p>
 <p><strong>General adult education only.</strong> This guide is not individual medical or dietary advice and is not intended for children, pregnancy, breastfeeding, recovery from disordered eating or medical nutrition needs.</p>
 <h2>Further reading</h2><ul class="sources">
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/34623696/">Murphy &amp; Koehler (2022): Energy deficiency and resistance-training outcomes</a></li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/37914977/">Helms and colleagues (2023): Energy surplus and resistance-training outcomes</a></li>
+<li><a href="https://bjsm.bmj.com/content/57/17/1073">IOC (2023): Relative energy deficiency in sport consensus</a></li>
 <li><a href="https://www.ausport.gov.au/ais/nutrition/energy-availability">Australian Institute of Sport: Energy availability and under-fueling</a></li>
 <li><a href="https://www.cdc.gov/healthy-weight-growth/physical-activity/">CDC: Physical activity, weight and health</a></li>
 <li><a href="https://www.nhs.uk/live-well/healthy-weight/managing-your-weight/healthy-ways-to-gain-weight/">NHS: Healthy ways to gain weight</a></li></ul>
 <p><a href="/blog/">Explore more fitness guides</a> · <a href="/discover/nutrition-tracker/">Nutrition tracking with Level Up</a></p>
-</article></main><footer class="site-footer"><div class="footer-top"><a class="wordmark" href="/"><img src="/assets/level-up-site-logo.svg?v=elevate-109" alt="" width="38" height="38"><strong>Level Up</strong></a><nav aria-label="Footer navigation"><a href="/programs/">Workout programs</a><a href="/blog/">Fitness guides</a><a href="/blog/best-fitness-apps/">Best fitness apps</a><a href="/privacy.html">Privacy</a><a href="mailto:support@leveluphypertrophy.com">Support</a><a href="https://www.instagram.com/leveluphypertrophyapp/">Instagram</a></nav></div><div class="credits"><span>© 2026 Level Up</span></div></footer><script src="/script.js?v=static-real-app-1" defer></script><script src="/public-nav.js?v=elevate-white-1" defer></script><script src="/website-traffic.js" defer></script></body></html>
+</article></main><footer class="site-footer"><div class="footer-top"><a class="wordmark" href="/"><img src="/assets/level-up-site-logo.svg?v=elevate-109" alt="" width="38" height="38"><strong>Level Up</strong></a><nav aria-label="Footer navigation"><a href="/programs/">Workout programs</a><a href="/blog/">Fitness guides</a><a href="/blog/best-fitness-apps/">Best fitness apps</a><a href="/privacy.html">Privacy</a><a href="mailto:support@leveluphypertrophy.com">Support</a><a href="https://www.instagram.com/leveluphypertrophyapp/">Instagram</a></nav></div><div class="credits"><span>© 2026 Level Up</span></div></footer><script src="/script.js?v=static-real-app-1" defer></script><script src="/public-nav.js?v=elevate-white-1" defer></script><script src="/website-traffic.js" defer></script><script type="module" src="/blog/cut-maintain-or-gain/phase-quiz.js?v=1"></script></body></html>

@@ -38,7 +38,9 @@ jobs:
         with:
           node-version: '22'
       - name: Test website ratings
-        run: node tools/test-program-ratings.mjs
+        run: |
+          node tools/test-program-ratings.mjs
+          node --test tools/test-phase-quiz.mjs
       - name: Generate public catalogue
         run: node tools/generate-programs.mjs catalogue-source
       - name: Sync the app's nutrition calculation engine
