@@ -3,6 +3,7 @@ const form=document.querySelector("[data-tool=nutrition]");
 const q=s=>document.querySelector(s),field=n=>form.elements.namedItem(n),number=n=>Number(field(n).value),fmt=n=>Number(n).toLocaleString(),set=(s,v)=>q(s).textContent=v;
 const preset=q("#preset"),macroStage=q("[data-macro-stage]"),energyResults=q("[data-energy-results]"),track=q("[data-balance-track]"),profileMessage=q("[data-profile-message]");
 const goalSelect=q("#goal"),goalStage=q("[data-goal-stage]"),goalResults=q("[data-goal-results]");
+const goalWeightField=q("#goal-weight"),goalWeightGroup=q("[data-goal-weight-group]");
 const initialMessage=profileMessage.textContent, keys=["carbs","fat","protein"];
 let profile=null, estimate=null, goalTarget=null, macros=null, activePercent=null, savedPreference="balanced";
 try{const saved=sessionStorage.getItem("levelup_web_macro_preset");if(Object.hasOwn(MACRO_PRESETS,saved))savedPreference=saved;}catch{}
@@ -10,7 +11,7 @@ function fill(select,items,describe=false){for(const [value,item] of Object.entr
 fill(field("activity"),ACTIVITY_LEVELS,true);fill(goalSelect,GOAL_PRESETS);goalSelect.value="maintain";fill(preset,MACRO_PRESETS);const customOption=document.createElement("option");customOption.value="custom";customOption.textContent="Custom";preset.appendChild(customOption);preset.value=savedPreference;
 function profileStatus(message=initialMessage,error=false){profileMessage.textContent=message;profileMessage.classList.toggle("is-error",error);}
 function description(){set("[data-activity-description]",ACTIVITY_LEVELS[field("activity").value]?.description||"");}
-function clearProfile(){profile=null;estimate=null;goalTarget=null;macros=null;activePercent=null;goalStage.hidden=true;goalResults.hidden=true;macroStage.hidden=true;energyResults.hidden=true;set("[data-goal-status]","");profileStatus();set("[data-macro-status]","");}
+function clearProfile(){goalWeightField.value="";goalWeightGroup.hidden=true;profile=null;estimate=null;goalTarget=null;macros=null;activePercent=null;goalStage.hidden=true;goalResults.hidden=true;macroStage.hidden=true;energyResults.hidden=true;set("[data-goal-status]","");profileStatus();set("[data-macro-status]","");}
 function units(){const imperial=field("unit").value==="imperial";for(const [selector,visible] of [["[data-metric]",!imperial],["[data-imperial]",imperial]]){const group=q(selector);group.hidden=!visible;group.querySelectorAll("input").forEach(input=>input.disabled=!visible);}clearProfile();}
 field("unit").addEventListener("change",units);
 form.addEventListener("input",()=>{description();clearProfile();});
@@ -51,8 +52,16 @@ function goalEligibility(id){
   // Lower-intake scenarios can be selected but do not return a target outside these limits.
   if(preset.dailyCalorieAdjustment<0){
     const bmi=profile.weightKg/(profile.heightCm/100)**2;
-    if(profile.age>=65)return {result:null,reason:"The public calculator does not estimate weight-loss targets for adults aged 65 or older."};
-    if(bmi<25)return {result:null,reason:"The public calculator does not estimate weight-loss targets for profiles below BMI 25. BMI alone does not determine individual nutrition needs."};
+    if(profile.age<20||profile.age>=65)return {result:null,reason:"This public weight-loss estimator supports adults aged 20–64."};
+    const input=Number(goalWeightField.value);
+    const goalKg=field("unit").value==="imperial"?poundsToKg(input):input;
+    if(!goalWeightField.value||!Number.isFinite(goalKg)||goalKg<=0)return {result:null,reason:"Enter a goal weight to estimate this scenario.",needsGoal:true};
+    if(goalKg>=profile.weightKg)return {result:null,reason:"For a weight-loss scenario, the goal weight must be below the current weight."};
+    // Conservative public-estimator boundary; not an individualized healthy-weight assessment.
+    if(goalKg/(profile.heightCm/100)**2<20)return {result:null,reason:"The entered goal weight is outside this calculator’s supported range."};
+    // A modest, bounded scenario can be estimated in the healthy BMI range,
+    // but do not provide a moderate deficit to a healthy-range profile.
+    if(bmi<25&&(id!=="cut_gentle"||estimate.tdee-result.calories>estimate.tdee*0.10))return {result:null,reason:"For this profile, only a gentle, small-deficit scenario is supported when it meets the energy limits."};
     // The app rounds to the nearest 25 kcal; test the nominal preset deficit
     // rather than rejecting a 500 kcal preset solely because of rounding.
     if(result.calories<1500||result.calories<estimate.tdee*0.8||-preset.dailyCalorieAdjustment>500)return {result:null,reason:"This preset falls outside the public calculator’s supported energy range."};
@@ -64,27 +73,30 @@ function updateGoalAvailability(){
     const {result}=goalEligibility(option.value);
     const goal=GOAL_PRESETS[option.value];
     option.disabled=false;
-    option.textContent=goal.label+" — "+(result?weeklyChangeText(result.weeklyWeightChangeLb):"not estimated for this profile");
+    option.textContent=goal.label+(result?" — "+weeklyChangeText(result.weeklyWeightChangeLb):"");
   }
 }
 function applyGoal(id){
+  const isCut=(GOAL_PRESETS[id]?.dailyCalorieAdjustment||0)<0;
+  goalWeightGroup.hidden=!isCut;
+  set("[data-goal-weight-unit]",field("unit").value==="imperial"?"lb":"kg");
   const previousCustom=preset.value==="custom"&&activePercent?{...activePercent}:null;
   const eligibility=goalEligibility(id);
   goalTarget=eligibility.result;
   goalResults.hidden=!goalTarget;macroStage.hidden=true;macros=null;activePercent=null;set("[data-macro-status]","");
   const message=q("[data-goal-status]");
   if(!goalTarget){
-    message.classList.toggle("is-error",true);
+    message.classList.toggle("is-error",!eligibility.needsGoal);
     set("[data-goal-description]","");
     set("[data-goal-weekly-change]","Not estimated");
     q("[data-continue-macros]").hidden=true;
-    message.textContent=eligibility.reason+" You can select another goal or discuss individualized nutrition needs with a qualified healthcare professional.";
+    message.textContent=eligibility.needsGoal?eligibility.reason:eligibility.reason+" You can select another goal or discuss individualized nutrition needs with a qualified healthcare professional.";
     return false;
   }
   message.classList.toggle("is-error",false);
   message.textContent="";
   const adjustment=goalTarget.dailyCalorieAdjustment;
-  set("[data-goal-description]",adjustment===0?"Uses your estimated maintenance expenditure.":adjustment>0?"Adds the app's selected surplus to estimated maintenance.":"Calculates a lower-intake scenario using the app's selected adjustment; individual needs can differ.");
+  set("[data-goal-description]",adjustment===0?"Uses your estimated maintenance expenditure.":adjustment>0?"Adds the app's selected surplus to estimated maintenance.":"Estimates the selected scenario until your entered goal weight is reached. Reassess before continuing; individual needs can differ.");
   set("[data-goal-maintenance]",fmt(estimate.tdee));
   set("[data-goal-adjustment]",(adjustment>0?"+":"")+fmt(adjustment));
   set("[data-goal-calories]",fmt(goalTarget.calories));
@@ -98,7 +110,8 @@ function applyGoal(id){
   }else q("[data-continue-macros]").hidden=false;
   return true;
 }
-goalSelect.addEventListener("change",()=>applyGoal(goalSelect.value));
+goalSelect.addEventListener("change",()=>{updateGoalAvailability();applyGoal(goalSelect.value);});
+goalWeightField.addEventListener("input",()=>{if(!profile)return;updateGoalAvailability();applyGoal(goalSelect.value);});
 
 function adjustBoundary(kind,boundary){
   if(!macros||!activePercent)return;

@@ -52,7 +52,19 @@ test("profile, goal and macro stages share one energy estimate",async()=>{
   q("[data-save-macros]").emit("click");assert.match(q("[data-macro-status]").textContent,/Custom balance applied/);
   q("#goal").value="cut_moderate";q("#goal").emit("change");assert.equal(q("[data-macro-stage]").hidden,true);assert.equal(q("[data-goal-results]").hidden,true);
   assert.equal(q("#goal").value,"cut_moderate");
-  assert.match(q("[data-goal-status]").textContent,/BMI 25/);
+  assert.match(q("[data-goal-status]").textContent,/Enter a goal weight/);
+  assert.equal(q("[data-goal-weight-group]").hidden,false);
+  q("#goal-weight").value="170";q("#goal-weight").emit("input");
+  assert.equal(q("[data-goal-results]").hidden,true);
+  assert.match(q("[data-goal-status]").textContent,/only a gentle/);
+  q("#goal").value="cut_gentle";q("#goal").emit("change");
+  assert.equal(q("[data-goal-results]").hidden,false);
+  assert.equal(q("[data-macro-stage]").hidden,false);
+  assert.equal(q("[data-goal-weekly-change]").textContent,"~0.5 lb loss/week");
+  q("#goal-weight").value="135";q("#goal-weight").emit("input");
+  assert.equal(q("[data-goal-results]").hidden,true);
+  assert.equal(q("[data-macro-stage]").hidden,true);
+  assert.match(q("[data-goal-status]").textContent,/outside this calculator/);
   assert.equal(q("[data-goal-weekly-change]").textContent,"Not estimated");
   q("#goal").value="maintain";q("#goal").emit("change");assert.equal(q("[data-macro-stage]").hidden,false);assert.equal(q("[data-calories]").textContent,maintenance);
   fields.weightLb.value="177";form.emit("input");assert.equal(q("[data-macro-stage]").hidden,true);assert.equal(q("[data-energy-results]").hidden,true);assert.equal(q("[data-goal-stage]").hidden,true);
@@ -62,6 +74,7 @@ test("profile, goal and macro stages share one energy estimate",async()=>{
   // Eligible adult profile: both loss presets are selectable and produce
   // app-calculated targets and macros. Use a non-personal synthetic fixture.
   fields.weightKg.value="95";form.emit("input");form.emit("submit");
+  q("#goal-weight").value="85";q("#goal-weight").emit("input");
   const expectedRates={maintain:"~0 lb/week — maintain",cut_gentle:"~0.5 lb loss/week",cut_moderate:"~1 lb loss/week",bulk_conservative:"~0.25 lb gain/week",bulk_standard:"~0.5 lb gain/week",bulk_aggressive:"~1 lb gain/week"};
   for(const [id,expected] of Object.entries(expectedRates)){
     const option=q("#goal").children.find(o=>o.value===id);
@@ -76,12 +89,14 @@ test("profile, goal and macro stages share one energy estimate",async()=>{
   // The 500 kcal preset must not be rejected merely because 25-kcal rounding
   // produces a slightly larger displayed difference.
   fields.weightKg.value="97";form.emit("input");form.emit("submit");
+  q("#goal-weight").value="85";q("#goal-weight").emit("input");
   q("#goal").value="cut_moderate";q("#goal").emit("change");
   assert.equal(q("[data-goal-results]").hidden,false);
   assert.equal(q("[data-goal-weekly-change]").textContent,"~1 lb loss/week");
   assert.ok(Number(q("[data-tdee]").textContent.replaceAll(",",""))-Number(q("[data-goal-calories]").textContent.replaceAll(",",""))>500);
   // Low-energy scenario does not calculate a deficit target.
   fields.activity.value="sedentary";fields.weightKg.value="82";fields.sex.value="female";form.emit("input");form.emit("submit");
+  q("#goal-weight").value="75";q("#goal-weight").emit("input");
   q("#goal").value="cut_moderate";q("#goal").emit("change");
   assert.equal(q("[data-goal-results]").hidden,true);
   assert.equal(q("[data-macro-stage]").hidden,true);
