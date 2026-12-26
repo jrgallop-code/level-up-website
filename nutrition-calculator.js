@@ -37,41 +37,58 @@ function applyPreset(value){
   preset.value=value;renderMacros(m);return true;
 }
 
-function eligibleGoal(id){
-  if(!profile||!estimate||!Object.hasOwn(GOAL_PRESETS,id))return null;
+function weeklyChangeText(rate){
+  if(!Number.isFinite(rate))return "Not estimated";
+  if(rate===0)return "~0 lb/week — maintain";
+  return "~"+Math.abs(rate).toLocaleString("en-CA",{maximumFractionDigits:2})+" lb "+(rate>0?"gain":"loss")+"/week";
+}
+function goalEligibility(id){
+  if(!profile||!estimate||!Object.hasOwn(GOAL_PRESETS,id))return {result:null,reason:"Calculate your TDEE first."};
   const result=calculateGoalCalories(estimate.tdee,id);
-  if(!result||!Number.isFinite(result.calories)||result.calories<estimate.bmr)return null;
+  if(!result||!Number.isFinite(result.calories)||result.calories<estimate.bmr)return {result:null,reason:"The estimated target is below the public calculator’s supported energy range."};
   const preset=GOAL_PRESETS[id];
   // Public calculator safeguards; do not change the app's calculation for eligible scenarios.
-  // Lower-intake scenarios are disabled when the general estimate cannot safely support them.
+  // Lower-intake scenarios can be selected but do not return a target outside these limits.
   if(preset.dailyCalorieAdjustment<0){
     const bmi=profile.weightKg/(profile.heightCm/100)**2;
-    if(profile.age>=65||bmi<25||result.calories<1500||result.calories<estimate.tdee*0.8||estimate.tdee-result.calories>500)return null;
+    if(profile.age>=65)return {result:null,reason:"The public calculator does not estimate weight-loss targets for adults aged 65 or older."};
+    if(bmi<25)return {result:null,reason:"The public calculator does not estimate weight-loss targets for profiles below BMI 25. BMI alone does not determine individual nutrition needs."};
+    // The app rounds to the nearest 25 kcal; test the nominal preset deficit
+    // rather than rejecting a 500 kcal preset solely because of rounding.
+    if(result.calories<1500||result.calories<estimate.tdee*0.8||-preset.dailyCalorieAdjustment>500)return {result:null,reason:"This preset falls outside the public calculator’s supported energy range."};
   }
-  return result;
+  return {result,reason:""};
 }
 function updateGoalAvailability(){
-  for(const option of goalSelect.children)option.disabled=!eligibleGoal(option.value);
-  if(!eligibleGoal(goalSelect.value))goalSelect.value="maintain";
+  for(const option of goalSelect.children){
+    const {result}=goalEligibility(option.value);
+    const goal=GOAL_PRESETS[option.value];
+    option.disabled=false;
+    option.textContent=goal.label+" — "+(result?weeklyChangeText(result.weeklyWeightChangeLb):"not estimated for this profile");
+  }
 }
 function applyGoal(id){
   const previousCustom=preset.value==="custom"&&activePercent?{...activePercent}:null;
-  goalTarget=eligibleGoal(id);
+  const eligibility=goalEligibility(id);
+  goalTarget=eligibility.result;
   goalResults.hidden=!goalTarget;macroStage.hidden=true;macros=null;activePercent=null;set("[data-macro-status]","");
   const message=q("[data-goal-status]");
   if(!goalTarget){
     message.classList.toggle("is-error",true);
     set("[data-goal-description]","");
-    message.textContent="This calorie scenario is unavailable for the current profile. Choose another goal or discuss individualized nutrition needs with a qualified healthcare professional.";
+    set("[data-goal-weekly-change]","Not estimated");
+    q("[data-continue-macros]").hidden=true;
+    message.textContent=eligibility.reason+" You can select another goal or discuss individualized nutrition needs with a qualified healthcare professional.";
     return false;
   }
   message.classList.toggle("is-error",false);
-  message.textContent=Array.from(goalSelect.children).some(o=>o.disabled&&GOAL_PRESETS[o.value]?.dailyCalorieAdjustment<0)?"Some lower-intake scenarios are unavailable for this profile.":"";
+  message.textContent="";
   const adjustment=goalTarget.dailyCalorieAdjustment;
   set("[data-goal-description]",adjustment===0?"Uses your estimated maintenance expenditure.":adjustment>0?"Adds the app's selected surplus to estimated maintenance.":"Calculates a lower-intake scenario using the app's selected adjustment; individual needs can differ.");
   set("[data-goal-maintenance]",fmt(estimate.tdee));
   set("[data-goal-adjustment]",(adjustment>0?"+":"")+fmt(adjustment));
   set("[data-goal-calories]",fmt(goalTarget.calories));
+  set("[data-goal-weekly-change]",weeklyChangeText(goalTarget.weeklyWeightChangeLb));
   const selected=Object.hasOwn(MACRO_PRESETS,preset.value)?preset.value:savedPreference;
   macroStage.hidden=false;
   if(previousCustom){const calories=goalTarget.calories;preset.value="custom";renderMacros({calories,carbs:Math.round(calories*previousCustom.carbs/400),fat:Math.round(calories*previousCustom.fat/900),protein:Math.round(calories*previousCustom.protein/400)});q("[data-continue-macros]").hidden=false;}
