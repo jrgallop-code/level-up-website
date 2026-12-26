@@ -41,6 +41,10 @@ jobs:
         run: node tools/test-program-ratings.mjs
       - name: Generate public catalogue
         run: node tools/generate-programs.mjs catalogue-source
+      - name: Sync the app's nutrition calculation engine
+        run: |
+          cp catalogue-source/js/nutrition/tdee-calculator.js level-up-nutrition-engine.js
+          node --test tools/test-nutrition-engine.mjs
       - name: Remove private build inputs from published site
         run: rm -rf catalogue-source && rm -f tools/*.mjs
       - name: Configure Pages
