@@ -44,7 +44,7 @@ jobs:
       - name: Sync the app's nutrition calculation engine
         run: |
           cp catalogue-source/js/nutrition/tdee-calculator.js level-up-nutrition-engine.js
-          node --test tools/test-nutrition-engine.mjs
+          node --test tools/test-nutrition-engine.mjs tools/test-nutrition-web-flow.mjs
       - name: Remove private build inputs from published site
         run: rm -rf catalogue-source && rm -f tools/*.mjs
       - name: Configure Pages
