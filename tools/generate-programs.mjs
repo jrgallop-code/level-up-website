@@ -70,11 +70,17 @@ for(const p of plans){const u='/programs/'+p.id+'/';const schedule=p.tier==='fre
 const related=plans.filter(x=>x.id!==p.id&&((p.series&&x.series===p.series)||x.type===p.type)).slice(0,4);
 const focus=focusCopy[p.id];
 write(u,page(u,focus?.title||p.name+' Workout Program',focus?.description||p.description,'<a href="/programs/">← All programs</a><section class="detail"><img src="'+esc(p.img)+'" alt="'+esc(p.name)+' cover"><div>'+tier(p)+'<h1>'+esc(focus?.heading||p.name)+'</h1>'+rating(p,true)+'<p>By '+esc(p.author)+'</p>'+(p.sourceUrl?'<p><a href="'+esc(p.sourceUrl)+'" rel="noopener noreferrer">Original program source</a></p>':'')+'<div class="stats">'+[p.daysPerWeek+' days/week',p.level,p.type,p.minutes?p.minutes+' min':'',p.equipment].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('')+'</div><p>'+esc(p.description)+'</p>'+cta+'</div></section>'+schedule+(focus?.content||'')+fixedWeightTip(p)+'<section class="progress-callout"><h2>Build strength and muscle over time</h2><p>Level Up compares completed working sets with your target rep range and recommends when to increase the weight, hold steady or reduce the load. Train with a plan and apply progressive overload as your performance improves.</p><a href="/blog/progressive-overload/">Learn how progressive overload works</a></section>'+cta+'<h2>Related programs</h2>'+grid(related),p.img))}
-// Keep editorial URLs from the checked-in sitemap. Rebuild catalogue routes from current data.
-const base=Array.from(fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g),m=>m[1].trim().replaceAll('&amp;','&'))
-  .filter(u=>u.startsWith(domain+'/') && !/^\/(programs|series)(\/|$)/.test(u.slice(domain.length)));
-if(!base.includes(domain+'/')) throw Error('Missing homepage in static sitemap');
-fs.writeFileSync('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...new Set([...base,...urls])].map(u=>'<url><loc>'+esc(u)+'</loc></url>').join('')+'</urlset>\n');
+// Keep editorial URLs and their explicit modification dates from the checked-in sitemap.
+// Rebuild catalogue routes from current data without inventing modification dates.
+const baseEntries=Array.from(fs.readFileSync('sitemap.xml','utf8').matchAll(/<url\b[^>]*>([\s\S]*?)<\/url>/g),m=>{
+  const u=m[1].match(/<loc>([^<]+)<\/loc>/)?.[1].trim().replaceAll('&amp;','&');
+  const lastmod=m[1].match(/<lastmod>([^<]+)<\/lastmod>/)?.[1].trim();
+  return [u,lastmod];
+}).filter(([u])=>u?.startsWith(domain+'/') && !/^\/(programs|series)(\/|$)/.test(u.slice(domain.length)));
+const entries=new Map(baseEntries);
+if(!entries.has(domain+'/')) throw Error('Missing homepage in static sitemap');
+for(const u of urls) if(!entries.has(u)) entries.set(u,undefined);
+fs.writeFileSync('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...entries].map(([u,lastmod])=>'<url><loc>'+esc(u)+'</loc>'+(lastmod?'<lastmod>'+esc(lastmod)+'</lastmod>':'')+'</url>').join('')+'</urlset>\n');
 for(const p of plans.filter(p=>p.tier==='pro')){const html=fs.readFileSync('programs/'+p.id+'/index.html','utf8');if(html.includes('Full workout schedule')||html.includes('<th>Exercise</th>'))throw Error('Pro schedule leaked '+p.id)}
 // Add tracker to every existing marketing HTML page, excluding generated pages that already include it.
 function walk(dir){for(const ent of fs.readdirSync(dir,{withFileTypes:true})){if(['catalogue-source','.git','.github','assets'].includes(ent.name))continue;const f=path.join(dir,ent.name);if(ent.isDirectory())walk(f);else if(f.endsWith('.html')){const s=fs.readFileSync(f,'utf8');if(!s.includes('/website-traffic.js')&&!s.includes('http-equiv="refresh"'))fs.writeFileSync(f,s.replace('</body>','<script src="/website-traffic.js" defer></script></body>'))}}}walk('.');
